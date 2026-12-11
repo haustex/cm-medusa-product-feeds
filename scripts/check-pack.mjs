@@ -39,6 +39,7 @@ const FORBIDDEN = [
   [/(^|\/)CLAUDE\.md$/, "working notes"],
   [/(^|\/)node_modules\//, "node_modules"],
   [/^src\//, "plugin sources (the build is shipped)"],
+  [/^\.medusa\/server\/src\/admin\//, "an admin bundle (the plugin has no Admin UI)"],
   [/tsconfig\.json$/, "a tsconfig"],
   [/\.(dump|sql|tgz)$/, "a data file"],
 ]

@@ -8,7 +8,7 @@
   "repository": { "type": "git", "url": "git+https://github.com/haustex/cm-medusa-product-feeds.git" },
   "bugs": { "url": "https://github.com/haustex/cm-medusa-product-feeds/issues", "email": "dev@hauskayu.com" },
   "funding": "https://hauskayu.com",
-  "files": [".medusa/server", "!.medusa/server/**/__tests__", "CHANGELOG.md", "SECURITY.md"],
+  "files": [".medusa/server", "!.medusa/server/**/__tests__", "!.medusa/server/src/admin", "CHANGELOG.md", "SECURITY.md"],
   "publishConfig": { "access": "public", "tag": "latest", "provenance": true },
   "exports": {
     "./package.json": "./package.json",

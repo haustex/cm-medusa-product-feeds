@@ -99,7 +99,7 @@ export type SourceProduct = Partial<Dimensions> & {
   /** Medusa's product status; only "published" (or no status at all, as in Store API answers) reaches a feed */
   status?: string | null
   images?: SourceImage[] | null
-  categories?: { id?: string | null; name?: string | null }[] | null
+  categories?: { id?: string | null; name?: string | null; handle?: string | null }[] | null
   variants?: SourceVariant[] | null
   metadata?: Record<string, unknown> | null
 }

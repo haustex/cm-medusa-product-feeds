@@ -19,6 +19,8 @@ describe("resolveOptions", () => {
     [{ markets: [{ ...market, language: "" }] }, /language/],
     [{ markets: [{ ...market, baseUrl: "shop.test" }] }, /baseUrl/],
     [{ cache_seconds: -1 }, /cache_seconds/],
+    [{ formats: [{ name: "Bad Name", extension: "tsv", contentType: "text/plain", render: () => "" }] }, /format name/],
+    [{ formats: [{ name: "pins", extension: "tsv", contentType: "text/plain" }] }, /render/],
   ])("refuses %j", (options, message) => {
     expect(() => resolveOptions(options as never)).toThrow(ProductFeedsConfigError)
     expect(() => resolveOptions(options as never)).toThrow(message)
@@ -41,5 +43,15 @@ describe("isThisPackage", () => {
     expect(isThisPackage("medusa-product-feeds")).toBe(true)
     expect(isThisPackage("/srv/app/node_modules/medusa-product-feeds")).toBe(true)
     expect(isThisPackage("medusa-payment-doit")).toBe(false)
+  })
+})
+
+describe("formats of your own", () => {
+  it("are served next to the built-in ones", () => {
+    const pins = { name: "pins", extension: "tsv", contentType: "text/tab-separated-values; charset=utf-8", render: () => "id\n" }
+    const options = resolveOptions({ markets: [market], formats: [pins] })
+    expect(parseFeedFile("pins-us.tsv", options)?.format).toBe(pins)
+    expect(parseFeedFile("pins-us.xml", options)).toBeNull()
+    expect(parseFeedFile("google-us.xml", options)?.format.name).toBe("google")
   })
 })

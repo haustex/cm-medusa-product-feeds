@@ -11,7 +11,7 @@ export function parseFeedFile(file: string, options: ResolvedOptions): { format:
   const m = /^([a-z][a-z0-9-]*)-([a-z0-9][a-z0-9_]*)\.([a-z0-9]+)$/.exec(file)
   if (!m) return null
   // the market code is everything after the LAST "-" (codes have none), so format names may contain dashes
-  const format = getFormat(m[1])
+  const format = options.formats.find((f) => f.name === m[1]) ?? getFormat(m[1])
   const market = options.markets.find((x) => x.code === m[2])
   if (!format || !market || format.extension !== m[3]) return null
   return { format, market }

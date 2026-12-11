@@ -3,7 +3,7 @@ import path from "node:path"
 import type { ConfigModule, MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import type { FeedMarket, MapHooks } from "../core/types"
-import type { FeedChannel } from "../formats/types"
+import type { FeedChannel, FeedFormat } from "../formats/types"
 
 export const PACKAGE_NAME = "medusa-product-feeds"
 
@@ -27,11 +27,13 @@ export type ProductFeedsOptions = {
   markets?: MarketOptions[]
   /** Shop-specific rules (see MapHooks): which products, photo addresses, shipping prices, … */
   hooks?: MapHooks
+  /** Feed formats of your own (TikTok, Pinterest, …) next to the built-in ones; one with a built-in name replaces it */
+  formats?: FeedFormat[]
   /** Seconds a generated feed is kept in memory and announced to caches (s-maxage). Default 900; 0 = always fresh. */
   cache_seconds?: number
 }
 
-export type ResolvedOptions = Required<Pick<ProductFeedsOptions, "markets" | "hooks" | "cache_seconds">> & {
+export type ResolvedOptions = Required<Pick<ProductFeedsOptions, "markets" | "hooks" | "formats" | "cache_seconds">> & {
   brand: string | null
   ships_from: string | null
   units: { weight: string; dimension: string }
@@ -45,6 +47,7 @@ export class ProductFeedsConfigError extends Error {
 }
 
 const MARKET_CODE = /^[a-z0-9][a-z0-9_]{0,15}$/
+const FORMAT_NAME = /^[a-z][a-z0-9-]{0,31}$/
 
 /** Checks the options once, so a typo fails with a clear message instead of an empty feed */
 export function resolveOptions(options: ProductFeedsOptions | null | undefined): ResolvedOptions {
@@ -65,6 +68,13 @@ export function resolveOptions(options: ProductFeedsOptions | null | undefined):
     if (!m.language) fail(`market "${m.code}": language is missing ("en-US")`)
     if (!/^https?:\/\//.test(m.baseUrl ?? "")) fail(`market "${m.code}": baseUrl must be the storefront address of the market ("https://example.com/us")`)
   }
+  const formats = o.formats ?? []
+  if (!Array.isArray(formats)) fail("`formats` must be a list")
+  for (const f of formats) {
+    if (!f || !FORMAT_NAME.test(f.name ?? "")) fail(`format name "${f?.name}" must be lower-case letters, digits or "-"`)
+    if (!/^[a-z0-9]+$/.test(f.extension ?? "")) fail(`format "${f.name}": extension must be letters and digits ("xml", "tsv")`)
+    if (typeof f.render !== "function" || !f.contentType) fail(`format "${f.name}": render and contentType are required`)
+  }
   const cache = o.cache_seconds ?? 900
   if (!(Number.isFinite(cache) && cache >= 0)) fail("cache_seconds must be 0 or more")
   return {
@@ -73,6 +83,7 @@ export function resolveOptions(options: ProductFeedsOptions | null | undefined):
     units: { weight: o.units?.weight ?? "g", dimension: o.units?.dimension ?? "cm" },
     markets: markets.map((m) => ({ ...m, country: m.country.toUpperCase(), currency: m.currency.toUpperCase(), baseUrl: m.baseUrl.replace(/\/+$/, "") })),
     hooks: o.hooks ?? {},
+    formats,
     cache_seconds: cache,
   }
 }

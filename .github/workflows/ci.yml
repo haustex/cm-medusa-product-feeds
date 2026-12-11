@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call: # release.yml runs the full suite before publishing
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Medusa ${{ matrix.medusa }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # 2.19.0 is the lockfile's (lowest supported) version; 2.22.2 the latest tested
+        medusa: ["2.19.0", "2.22.2"]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Use Medusa ${{ matrix.medusa }}
+        if: matrix.medusa != '2.19.0'
+        run: node scripts/use-medusa.mjs ${{ matrix.medusa }}
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run build
+      - name: Package contents
+        run: node scripts/check-pack.mjs

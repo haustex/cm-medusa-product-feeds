@@ -31,3 +31,4 @@ integration-tests/app/node_modules
 integration-tests/app/.medusa
 integration-tests/app/static
 integration-tests/app/private
+*.tgz

@@ -65,9 +65,8 @@ export async function listProducts(container: MedusaContainer, market: MarketOpt
     )
     products.push(...(data as SourceProduct[]))
   }
-  // newest first, like the Store API's default listing: a stable order keeps feed diffs readable
-  const byId = new Map(products.map((p) => [p.id, p]))
-  const ordered = ids.map((id) => byId.get(id)).filter((p): p is SourceProduct => !!p)
+  // by id, the order of the Store API's default listing (ids sort by creation time): the same file on every run
+  const ordered = [...products].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
 
   const managed = ordered.flatMap((p) => p.variants ?? []).filter((v) => v.manage_inventory)
   if (managed.length) {

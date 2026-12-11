@@ -12,6 +12,8 @@ const formats = new Map<string, FeedFormat>([[google.name, google]])
 const NAME = /^[a-z][a-z0-9-]{0,31}$/
 
 export function registerFormat(format: FeedFormat) {
+  // plain Error on purpose: src/core and src/formats import nothing from Medusa (usable in any script)
+  // eslint-disable-next-line @medusajs/use-medusa-error-not-generic-error
   if (!NAME.test(format.name)) throw new Error(`medusa-product-feeds: invalid format name "${format.name}" (lower-case letters, digits and "-", at most 32)`)
   formats.set(format.name, format)
 }

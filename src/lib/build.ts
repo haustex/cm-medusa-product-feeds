@@ -41,6 +41,7 @@ export async function renderFeed(container: MedusaContainer, format: FeedFormat,
     },
     weightUnit: options.units.weight,
     dimensionUnit: options.units.dimension,
+    meta: options.meta,
   })
   cache.set(key, { at: Date.now(), body })
   return body

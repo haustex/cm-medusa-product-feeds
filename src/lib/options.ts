@@ -27,6 +27,8 @@ export type ProductFeedsOptions = {
   markets?: MarketOptions[]
   /** Shop-specific rules (see MapHooks): which products, photo addresses, shipping prices, … */
   hooks?: MapHooks
+  /** Meta formats: `shipping: true` adds the `shipping` column (rows of the `shipping` hook) to the main feed. Default false. */
+  meta?: { shipping?: boolean }
   /** Feed formats of your own (TikTok, Pinterest, …) next to the built-in ones; one with a built-in name replaces it */
   formats?: FeedFormat[]
   /** Seconds a generated feed is kept in memory and announced to caches (s-maxage). Default 900; 0 = always fresh. */
@@ -37,6 +39,7 @@ export type ResolvedOptions = Required<Pick<ProductFeedsOptions, "markets" | "ho
   brand: string | null
   ships_from: string | null
   units: { weight: string; dimension: string }
+  meta: { shipping: boolean }
 }
 
 export class ProductFeedsConfigError extends Error {
@@ -66,6 +69,7 @@ export function resolveOptions(options: ProductFeedsOptions | null | undefined):
     if (!/^[A-Za-z]{2}$/.test(m.country ?? "")) fail(`market "${m.code}": country must be an ISO 3166-1 alpha-2 code`)
     if (!/^[A-Za-z]{3}$/.test(m.currency ?? "")) fail(`market "${m.code}": currency must be an ISO 4217 code`)
     if (!m.language) fail(`market "${m.code}": language is missing ("en-US")`)
+    if (m.meta_language != null && !/^[a-z]{2,3}_[A-Z]{2}$/.test(m.meta_language)) fail(`market "${m.code}": meta_language must be one of Meta's language codes ("en_XX", "id_ID")`)
     if (!/^https?:\/\//.test(m.baseUrl ?? "")) fail(`market "${m.code}": baseUrl must be the storefront address of the market ("https://example.com/us")`)
   }
   const formats = o.formats ?? []
@@ -75,6 +79,7 @@ export function resolveOptions(options: ProductFeedsOptions | null | undefined):
     if (!/^[a-z0-9]+$/.test(f.extension ?? "")) fail(`format "${f.name}": extension must be letters and digits ("xml", "tsv")`)
     if (typeof f.render !== "function" || !f.contentType) fail(`format "${f.name}": render and contentType are required`)
   }
+  if (o.meta != null && (typeof o.meta !== "object" || (o.meta.shipping != null && typeof o.meta.shipping !== "boolean"))) fail("`meta.shipping` must be true or false")
   const cache = o.cache_seconds ?? 900
   if (!(Number.isFinite(cache) && cache >= 0)) fail("cache_seconds must be 0 or more")
   return {
@@ -82,6 +87,7 @@ export function resolveOptions(options: ProductFeedsOptions | null | undefined):
     ships_from: o.ships_from?.trim().toUpperCase() || null,
     units: { weight: o.units?.weight ?? "g", dimension: o.units?.dimension ?? "cm" },
     markets: markets.map((m) => ({ ...m, country: m.country.toUpperCase(), currency: m.currency.toUpperCase(), baseUrl: m.baseUrl.replace(/\/+$/, "") })),
+    meta: { shipping: o.meta?.shipping === true },
     hooks: o.hooks ?? {},
     formats,
     cache_seconds: cache,

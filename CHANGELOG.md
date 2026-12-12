@@ -3,6 +3,21 @@
 All notable changes to medusa-product-feeds. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org).
 
+## [0.2.0] — 2026-12-11
+
+### Added
+- Meta (Facebook, Instagram) catalog feeds as CSV, three built-in formats: `meta` (the main feed of a catalog),
+  `meta-country` (country feed: price, sale price, availability and link of another country) and `meta-language`
+  (language feed: title and description in another language). Addresses: `/feeds/meta-{market}.csv`,
+  `/feeds/meta-country-{market}.csv`, `/feeds/meta-language-{market}.csv`.
+- Option `meta.shipping` (default off): adds the `shipping` column to the Meta main feed, from the rows of the
+  `shipping` hook. Off, because a shop whose checkout is on its own website shows shipping prices there.
+- Market option `meta_language`: Meta's code for the market's language in a language feed, when it is not the
+  language with `_XX`.
+- `csv` and `csvField` in `medusa-product-feeds/formats`, for CSV formats of your own.
+
+Nothing changes for the Google feeds.
+
 ## [0.1.0] — 2026-12-11
 
 First release.
@@ -26,4 +41,5 @@ First release.
   `medusa-product-feeds/feeds` (`feedItems`, `renderFeed`, `getOptions` inside a Medusa application).
 - Feeds are kept in memory for `cache_seconds` (default 900) and announced to caches with `s-maxage`.
 
+[0.2.0]: https://github.com/haustex/cm-medusa-product-feeds/releases/tag/v0.2.0
 [0.1.0]: https://github.com/haustex/cm-medusa-product-feeds/releases/tag/v0.1.0

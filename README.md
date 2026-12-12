@@ -11,11 +11,11 @@
 
 **Product feeds for Medusa v2, made by the backend.** One mapper turns your products into uniform feed items (one per
 variant: SKU, title and description per language, price per market, stock, photos, weight, categories, brand), and
-formats write them out: Google Merchant Center XML is built in, other channels (Meta, TikTok, Pinterest) plug in as
-one more format. One feed file per market, at an address you can give to the channel.
+formats write them out: Google Merchant Center XML and Meta (Facebook, Instagram) catalog CSV are built in, other
+channels (TikTok, Pinterest) plug in as one more format. One feed file per market, at an address you can give to the channel.
 <br>Feed produk untuk Medusa v2: satu mapper dari produk ke item feed seragam (SKU, judul dan deskripsi per bahasa,
-harga per market, stok, foto, berat, kategori), lalu ditulis sebagai XML Google Merchant Center. Channel lain tinggal
-menambah satu format.
+harga per market, stok, foto, berat, kategori), lalu ditulis sebagai XML Google Merchant Center dan CSV katalog Meta
+(feed utama, country feed, language feed). Channel lain tinggal menambah satu format.
 
 [![npm](https://img.shields.io/npm/v/medusa-product-feeds)](https://www.npmjs.com/package/medusa-product-feeds)
 [![CI](https://github.com/haustex/cm-medusa-product-feeds/actions/workflows/ci.yml/badge.svg)](https://github.com/haustex/cm-medusa-product-feeds/actions/workflows/ci.yml)
@@ -33,7 +33,7 @@ same items down.
 
 | Plugin | Medusa | Node | Tested |
 | --- | --- | --- | --- |
-| 0.1.x | 2.19.0 or newer 2.x (`^2.19.0`) | 20.19+ or 22.12+ | CI (lint, types, unit tests, build) on Medusa 2.19.0 and 2.22.2; against a real catalog on 2.22.2 |
+| 0.1.x, 0.2.x | 2.19.0 or newer 2.x (`^2.19.0`) | 20.19+ or 22.12+ | CI (lint, types, unit tests, build) on Medusa 2.19.0 and 2.22.2; against a real catalog on 2.22.2 |
 
 No database tables, no other service. Translated titles and descriptions need Medusa's Translation Module
 (2.22+); without it a feed carries the product's own texts.
@@ -66,6 +66,7 @@ Restart Medusa. The feeds are at
 ```
 https://<your backend>/feeds/google-id.xml
 https://<your backend>/feeds/google-us.xml
+https://<your backend>/feeds/meta-id.csv            (and meta-country-us.csv, meta-language-us.csv: see Meta)
 ```
 
 `/feeds/{format}-{market}.{ext}`: the format's name, a market's `code`, the format's extension. Anything else
@@ -105,6 +106,7 @@ Rules that do not depend on the channel:
 | `ships_from` | none | ISO country the goods are sent from (`ships_from_country`) |
 | `units` | `{ weight: "g", dimension: "cm" }` | Units of the numbers stored on your products |
 | `hooks` | `{}` | Your shop's own rules, see [Hooks](#hooks) |
+| `meta` | `{ shipping: false }` | Meta formats: `shipping: true` adds the `shipping` column to the main feed, see [Meta](#meta-facebook-instagram) |
 | `formats` | `[]` | Feed formats of your own, see [Another channel](#another-channel) |
 | `cache_seconds` | `900` | How long a generated feed is kept in memory and announced to caches (`s-maxage`); `0` = build on every request |
 
@@ -115,6 +117,7 @@ A market:
 | `code` | Your key for the market, part of the file name (`a-z`, `0-9`, `_`) |
 | `country`, `currency` | ISO 3166-1 alpha-2 and ISO 4217 |
 | `language` | Locale of titles and descriptions, as your Translation Module names it (`en-US`) |
+| `meta_language` | Meta's code for that language in a language feed. Default: the language with `_XX` (`en_XX`) |
 | `baseUrl` | Storefront address of this market, without a trailing slash |
 | `channel` | `{ title, link, description }` of the feed itself. Default: brand and country |
 | `region_id` | Region the prices come from. Default: the region that contains `country` |
@@ -182,6 +185,50 @@ export async function GET() {
 
 Answer an error when the backend does not: a channel keeps its last copy after a failed fetch, but takes an empty
 feed as "everything was removed".
+
+## Meta (Facebook, Instagram)
+
+A Meta catalog has one main feed in one language and currency. Other countries and languages are added as
+override feeds that carry only what differs, matched to the main feed by `id`. Three formats, all CSV (UTF-8):
+
+| Feed | Address | Columns |
+| --- | --- | --- |
+| Main feed | `/feeds/meta-{market}.csv` | `id`, `title`, `description`, `availability`, `condition`, `price`, `link`, `image_link`, `brand`, `additional_image_link`, `sale_price`, `item_group_id`, `gtin`, `mpn`, `size`, `material`, `product_type`, `quantity_to_sell_on_facebook`, `shipping_weight`; `shipping` with `meta.shipping` |
+| Country feed | `/feeds/meta-country-{market}.csv` | `id`, `override` (the market's country, `US`), `price`, `sale_price`, `availability`, `link` |
+| Language feed | `/feeds/meta-language-{market}.csv` | `id`, `override` (Meta's language code, `en_XX`), `title`, `description` |
+
+For a shop whose home market is `id` and whose second market is `us` (English, USD):
+
+1. Main feed: `/feeds/meta-id.csv`. Indonesian texts, prices in IDR, links to the Indonesian store.
+2. Country feed for the United States: `/feeds/meta-country-us.csv`. People in the US see the USD price and the
+   link to the US store.
+3. Language feed for English: `/feeds/meta-language-us.csv`. People who use Facebook or Instagram in English see
+   the English title and description.
+
+In Commerce Manager, add the first as the catalog's data feed and the other two as country and language
+information (Meta calls them country feed and language feed), each as a scheduled fetch of its address.
+
+What the formats do:
+
+- `availability` is `in stock` or `out of stock`; prices are written as `150000.00 IDR`, `35.00 USD`.
+- Texts are cut at Meta's limits (title 200 characters, description 9,999, brand 100); up to 20 additional photos.
+- `size` (the variant's option values) and `item_group_id` are written for products with several items; `gtin`
+  only when it is digits; `shipping_weight` only in `g`, `kg`, `lb` or `oz` (option `units.weight`).
+- `quantity_to_sell_on_facebook` is the stock of variants whose inventory Medusa manages, empty for the others.
+- `shipping` is off by default: when people check out on your own website, they see the shipping price there.
+  With `meta: { shipping: true }` the main feed gets the column, holding the rows of the `shipping` hook as
+  `Country:Region:Service:Price`.
+- A country feed never carries texts and a language feed never carries prices or links: Meta takes prices and
+  availability from country feeds only, and asks not to put one field in both.
+- An item whose id is longer than 100 characters is left out (Meta cannot store it).
+
+The override feeds list every item of *their* market. Rows whose `id` is not in the main feed have nothing to
+attach to, so a product must be sold in the main feed's market to be in the catalog at all.
+
+The language code: Meta names languages its own way, most of them with `_XX` (`en_XX`, `fr_XX`, `es_XX`: that
+language in every country), some with a country. Without `meta_language` the market's language is written with
+`_XX`; set `meta_language` when Meta's list of supported languages names yours differently. Meta has no field for a photo's alt text, so the
+`imageAlt` hook is not used by these formats.
 
 ## Another channel
 

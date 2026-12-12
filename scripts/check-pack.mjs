@@ -19,6 +19,8 @@ const REQUIRED = [
   ".medusa/server/src/core/map.js",
   ".medusa/server/src/formats/index.js",
   ".medusa/server/src/formats/google.js",
+  ".medusa/server/src/formats/meta.js",
+  ".medusa/server/src/formats/csv.js",
   ".medusa/server/src/feeds.js",
   ".medusa/server/src/lib/build.js",
   ".medusa/server/src/lib/catalog.js",

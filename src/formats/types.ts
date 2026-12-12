@@ -10,6 +10,8 @@ export type RenderContext = {
   weightUnit: string
   /** Unit of the dimensions in the items */
   dimensionUnit: string
+  /** Plugin option `meta`: what the Meta formats write beyond their fixed columns */
+  meta?: { shipping?: boolean }
 }
 
 /** One feed format: a name for the URL, the response type, and the function that writes the file */

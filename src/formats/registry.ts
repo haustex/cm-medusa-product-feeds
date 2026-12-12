@@ -1,13 +1,14 @@
 import { google } from "./google"
+import { meta, metaCountry, metaLanguageFeed } from "./meta"
 import type { FeedFormat } from "./types"
 
 /**
- * The feed formats by name. `google` is built in; another channel (TikTok, Pinterest, …) is one more FeedFormat:
+ * The feed formats by name. `google`, `meta`, `meta-country` and `meta-language` are built in; another channel (TikTok, Pinterest, …) is one more FeedFormat:
  *
  *   import { registerFormat } from "medusa-product-feeds/formats"
  *   registerFormat({ name: "pinterest", contentType: "text/tab-separated-values; charset=utf-8", extension: "tsv", render })
  */
-const formats = new Map<string, FeedFormat>([[google.name, google]])
+const formats = new Map<string, FeedFormat>([google, meta, metaCountry, metaLanguageFeed].map((f) => [f.name, f]))
 
 const NAME = /^[a-z][a-z0-9-]{0,31}$/
 

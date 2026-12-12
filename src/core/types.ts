@@ -15,6 +15,8 @@ export type FeedMarket = {
   language: string
   /** Storefront address of this market without a trailing slash ("https://example.com", "https://example.com/us") */
   baseUrl: string
+  /** Meta's code for `language` in a language feed ("en_XX", "id_ID"). Default: the language with "_XX". */
+  meta_language?: string
 }
 
 export type Money = { amount: number; currency: string }

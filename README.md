@@ -33,7 +33,7 @@ same items down.
 
 | Plugin | Medusa | Node | Tested |
 | --- | --- | --- | --- |
-| 0.1.x, 0.2.x | 2.19.0 or newer 2.x (`^2.19.0`) | 20.19+ or 22.12+ | CI (lint, types, unit tests, build) on Medusa 2.19.0 and 2.22.2; against a real catalog on 2.22.2 |
+| 0.1.x, 0.2.x | 2.19.0 or newer 2.x (`^2.19.0`) | 20.19+ or 22.12+ | CI (lint, types, unit tests, build) on Medusa 2.19.0 and 2.22.2; against a real catalog on 2.22.2; the Meta feeds in Meta Commerce Manager (0.2.0) |
 
 No database tables, no other service. Translated titles and descriptions need Medusa's Translation Module
 (2.22+); without it a feed carries the product's own texts.
@@ -207,6 +207,11 @@ For a shop whose home market is `id` and whose second market is `us` (English, U
 
 In Commerce Manager, add the first as the catalog's data feed and the other two as country and language
 information (Meta calls them country feed and language feed), each as a scheduled fetch of its address.
+
+**Tested in Meta** (0.2.0, December 2026): the three feeds of a real catalog, `meta-id.csv`, `meta-country-us.csv`
+and `meta-language-us.csv`, were accepted by Commerce Manager with every item processed and no errors or warnings.
+That confirms prices written with decimals in a currency without cents (`148000.00 IDR`) and the language
+override `en_XX`. Not tested there: the `shipping` column (`meta.shipping`) and language codes other than `en_XX`.
 
 What the formats do:
 

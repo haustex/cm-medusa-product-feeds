@@ -3,7 +3,13 @@
 All notable changes to medusa-product-feeds. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org).
 
-## [0.2.0] — 2026-12-11
+## [Unreleased]
+
+### Documentation
+- README: the Meta feeds of 0.2.0 were tested in Meta Commerce Manager (main, country and language feed accepted
+  without errors; `148000.00 IDR` and `en_XX` confirmed).
+
+## [0.2.0] — 2026-12-12
 
 ### Added
 - Meta (Facebook, Instagram) catalog feeds as CSV, three built-in formats: `meta` (the main feed of a catalog),
